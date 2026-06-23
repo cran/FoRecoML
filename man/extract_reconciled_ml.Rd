@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{extract_reconciled_ml}
 \alias{extract_reconciled_ml}
-\title{Extract the reconciled model from a reconciliation result}
+\title{Extract the Reconciled Model from a Reconciliation Results}
 \usage{
 extract_reconciled_ml(reco)
 }
@@ -25,6 +25,7 @@ The model can be reused for forecast reconciliation in the
 reconciliation functions.
 }
 \examples{
+\donttest{
 # agg_mat: simple aggregation matrix, A = B + C
 agg_mat <- t(c(1,1))
 dimnames(agg_mat) <- list("A", c("B", "C"))
@@ -55,10 +56,12 @@ base <- matrix(
   rnorm(length(ts_mean)*h, mean = ts_mean),
   h, byrow = TRUE)
 colnames(base) <- unlist(dimnames(agg_mat))
-# `reco` is the result of a reconciliation call:
+
+# reco: reconciled forecasts matrix
 reco <- csrml(base = base, hat = hat, obs = obs, agg_mat = agg_mat)
 
 mdl <- extract_reconciled_ml(reco)
 mdl
+}
 
 }

@@ -60,9 +60,9 @@
 #'   \pkg{mlr3}. When \code{approach = "mlr3"}, the list must include
 #'   \code{.key} to select the learner (e.g. \code{.key = "regr.ranger"},
 #'   \emph{default}).
-#' @param sntz Logical. If \code{TRUE}, enforces non-negativity on reconciled
-#'   forecasts using the heuristic "set-negative-to-zero" (Di Fonzo and
-#'   Girolimetto, 2023). \emph{Default} is \code{FALSE}.
+#' @param sntz Logical. If \code{TRUE}, the negative base forecasts are set to
+#'   zero (Di Fonzo and Girolimetto, 2023; Girolimetto 2025) before applying
+#'   bottom-up. \emph{Default} is \code{FALSE}.
 #' @param round Logical. If \code{TRUE}, reconciled forecasts are rounded to
 #'   integer values and coherence is ensured via a bottom-up adjustment.
 #'   \emph{Default} is \code{FALSE}.
@@ -75,13 +75,17 @@
 #' @returns
 #'   - [ctrml] returns a cross-temporal reconciled forecast matrix with the
 #'   same dimensions, along with attributes containing the fitted model and
-#'   reconciliation settings (see, [FoReco::recoinfo] and
+#'   reconciliation settings (see, [FoReco::new_foreco_class] and
 #'   [extract_reconciled_ml]).
 #'
 #' @references
 #' Di Fonzo, T. and Girolimetto, D. (2023), Spatio-temporal reconciliation of
 #' solar forecasts, \emph{Solar Energy}, 251, 13–29.
 #' \doi{10.1016/j.solener.2023.01.003}
+#'
+#' Girolimetto, D. (2025), Non-negative forecast reconciliation: Optimal
+#' methods and operational solutions. \emph{Forecasting}, 7(4), 64;
+#' \doi{10.3390/forecast7040064}
 #'
 #' Girolimetto, D. and Di Fonzo, T. (2023), Point and probabilistic forecast
 #' reconciliation for general linearly constrained multiple time series,
@@ -94,6 +98,7 @@
 #' \doi{10.1016/j.ijforecast.2024.05.008}
 #'
 #' @examples
+#' \donttest{
 #' # m: quarterly temporal aggregation order
 #' m <- 4
 #' te_set <- tetools(m)$set
@@ -172,7 +177,7 @@
 #'               agg_mat = agg_mat, approach = "mlr3",
 #'               # choose mlr3 learner (here Random Forest via ranger)
 #'               params = list(.key = "regr.ranger"))
-#' \donttest{
+#'
 #' # With mlr3 we can also tune our parameters: e.g. explore mtry in [1,4].
 #' # We can reduce excessive logging by calling:
 #' # if(requireNamespace("lgr", quietly = TRUE)){
@@ -190,7 +195,7 @@
 #'                 # stop after 10 evaluations
 #'                 terminator = mlr3tuning::trm("evals", n_evals = 10)
 #'               ))
-#' }
+#'
 #' ##########################################################################
 #' # Usage with pre-trained models
 #' ##########################################################################
@@ -211,6 +216,7 @@
 #' )
 #' reco_new <- ctrml(base = base_new, fit = mdl, agg_order = m,
 #'                   agg_mat = agg_mat)
+#' }
 #'
 #' @export
 ctrml <- function(
@@ -452,16 +458,21 @@ ctrml <- function(
     tew = tew
   )
 
-  attr(reco_mat, "FoReco") <- new_foreco_info(list(
-    fit = obj,
-    framework = "Cross-temporal",
-    forecast_horizon = h,
-    te_set = tmp$set,
-    cs_n = tmp$dim[["n"]],
+  reco_mat <- .drop_foreco(reco_mat)
+  return(new_foreco_class(
+    reco_mat,
+    framework = "cross-temporal",
     rfun = "ctrml",
-    ml = approach
+    rtype = "point",
+    rinfo = list(
+      ml = approach,
+      forecast_horizon = h,
+      te_set = tmp$set,
+      cs_n = tmp$dim[["n"]],
+      fit = obj,
+      nn = all(!(reco_mat < 0))
+    )
   ))
-  return(reco_mat)
 }
 
 #' @usage

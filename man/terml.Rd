@@ -71,9 +71,9 @@ ML approach These may include algorithm-specific hyperparameters for
 format follows \link[mlr3tuning:auto_tuner]{mlr3tuning::auto_tuner}, except that the learner is set
 through \code{params}.}
 
-\item{sntz}{Logical. If \code{TRUE}, enforces non-negativity on reconciled
-forecasts using the heuristic "set-negative-to-zero" (Di Fonzo and
-Girolimetto, 2023). \emph{Default} is \code{FALSE}.}
+\item{sntz}{Logical. If \code{TRUE}, the negative base forecasts are set to
+zero (Di Fonzo and Girolimetto, 2023; Girolimetto 2025) before applying
+bottom-up. \emph{Default} is \code{FALSE}.}
 
 \item{round}{Logical. If \code{TRUE}, reconciled forecasts are rounded to
 integer values and coherence is ensured via a bottom-up adjustment.
@@ -87,7 +87,7 @@ integer values and coherence is ensured via a bottom-up adjustment.
 \itemize{
 \item \link{terml} returns a temporal reconciled forecast vector with the same
 dimensions, along with attributes containing the fitted model and
-reconciliation settings (see, \link[FoReco:recoinfo]{FoReco::recoinfo} and
+reconciliation settings (see, \link[FoReco:foreco-class]{FoReco::new_foreco_class} and
 \link{extract_reconciled_ml}).
 }
 
@@ -105,6 +105,7 @@ across both temporal dimensions to high-frequency series. Fully coherent
 forecasts are then derived by temporal bottom-up.
 }
 \examples{
+\donttest{
 # m: quarterly temporal aggregation order
 m <- 4
 te_set <- tetools(m)$set
@@ -164,7 +165,6 @@ reco <- terml(base = base, hat = hat, obs = obs, agg_order = m,
               # choose mlr3 learner (here Random Forest via ranger)
               params = list(.key = "regr.ranger"))
 
-\donttest{
 # With mlr3 we can also tune our parameters: e.g. explore mtry in [1,4].
 # We can reduce excessive logging by calling:
 # if(requireNamespace("lgr", quietly = TRUE)){
@@ -182,7 +182,7 @@ reco <- terml(base = base, hat = hat, obs = obs, agg_order = m,
                 # stop after 10 evaluations
                 terminator = mlr3tuning::trm("evals", n_evals = 10)
               ))
-}
+
 ##########################################################################
 # Usage with pre-trained models
 ##########################################################################
@@ -198,12 +198,17 @@ mdl2 <- extract_reconciled_ml(reco)
 # New base forecasts matrix
 base_new <- rnorm(sum(te_fh)*h, rep(te_set*bts_mean,  h*te_fh))
 reco_new <- terml(base = base_new, fit = mdl2, agg_order = m)
+}
 
 }
 \references{
 Di Fonzo, T. and Girolimetto, D. (2023), Spatio-temporal reconciliation of
 solar forecasts, \emph{Solar Energy}, 251, 13–29.
 \doi{10.1016/j.solener.2023.01.003}
+
+Girolimetto, D. (2025), Non-negative forecast reconciliation: Optimal
+methods and operational solutions. \emph{Forecasting}, 7(4), 64;
+\doi{10.3390/forecast7040064}
 
 Girolimetto, D. and Di Fonzo, T. (2023), Point and probabilistic forecast
 reconciliation for general linearly constrained multiple time series,
