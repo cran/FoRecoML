@@ -1,7 +1,7 @@
 Package: FoRecoML
 Type: Package
 Title: Forecast Reconciliation with Machine Learning
-Version: 1.1.0
+Version: 1.1.1
 Authors@R: c(
     person(
       given = "Daniele", 
@@ -48,7 +48,7 @@ BugReports: https://github.com/danigiro/FoRecoML/issues
 Suggests: testthat (>= 3.0.0), ranger
 Config/testthat/edition: 3
 NeedsCompilation: no
-Packaged: 2026-06-23 10:16:51 UTC; daniele
+Packaged: 2026-07-09 15:29:35 UTC; daniele
 Author: Daniele Girolimetto [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-9387-1232>),
   Yangzhuoran Fin Yang [aut] (ORCID:
@@ -57,4 +57,4 @@ Author: Daniele Girolimetto [aut, cre] (ORCID:
   Ines Wilms [aut] (ORCID: <https://orcid.org/0000-0003-3269-4601>)
 Maintainer: Daniele Girolimetto <daniele.girolimetto@unipd.it>
 Repository: CRAN
-Date/Publication: 2026-06-23 10:30:02 UTC
+Date/Publication: 2026-07-09 17:20:02 UTC
